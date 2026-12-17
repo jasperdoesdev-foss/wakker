@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=wakker
+GenericName=Anti-sleep utility
+Comment=keeps your laptop awake
+Exec=/home/$USER/.local/bin/wakker
+Icon=wakker
+Terminal=false
+StartupNotify=false
+StartupWMClass=wakker
+Categories=Utility;
+Keywords=sleep;awake;caffeine;insomnia;power;

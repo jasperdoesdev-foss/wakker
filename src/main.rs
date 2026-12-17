@@ -4,14 +4,31 @@ use keepawake::{Builder, KeepAwake, Result as KeepAwayResult};
 
 const APP_NAME: &str = "Wakker";
 const VERSION: &str = env!("CARGO_PKG_VERSION");
-const BACKGROUND_GIF: &str = "assets/images/sleepless.gif";
+
+/// Set an ID so it can be linked to the desktop application via StartupWMClass in wakker.desktop
+const APP_ID: &str = "wakker";
+
+/// Bake the images into the binary
+const ICON_PNG: &[u8] = include_bytes!("../assets/icons/256x256/wakker.png");
+const BACKGROUND_GIF: egui::ImageSource = egui::include_image!("../assets/images/sleepless.gif");
 
 fn main() -> eframe::Result<()> {
     let mut header = format!("{APP_NAME} v");
     header.push_str(VERSION);
 
+    // Define a viewport with an app id
+    let mut viewport = egui::ViewportBuilder::default()
+        .with_inner_size([480.0, 650.0])
+        .with_app_id(APP_ID);
+
+    // Add icon to the window
+    match eframe::icon_data::from_png_bytes(ICON_PNG) {
+        Ok(icon) => viewport = viewport.with_icon(icon),
+        Err(err) => eprintln!("Could not load the window icon: {err}"),
+    }
+
     let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default().with_inner_size([480.0, 650.0]),
+        viewport,
         ..Default::default()
     };
     eframe::run_native(
@@ -137,7 +154,7 @@ fn display_header(app: &WakkerApp, ui: &mut Ui) {
 fn display_body(app: &WakkerApp, ui: &mut Ui) {
     if app.error.is_none() {
         // Blocking succeeded, show success!
-        ui.image(format!("file://{BACKGROUND_GIF}"));
+        ui.image(BACKGROUND_GIF);
         ui.label("Keeps your laptop awake!");
         ui.label("Press the button when you no longer want to be kept awake.");
     } else {
