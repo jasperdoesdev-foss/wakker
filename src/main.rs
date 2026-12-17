@@ -74,6 +74,7 @@ impl eframe::App for WakkerApp {
             if self.error.is_none() {
                 // Blocking succeeded, show success!
                 ui.label("Keeps your laptop awake!");
+                ui.image("file://assets/images/sleepless.gif");
                 ui.label("Press the button when you no longer want to be kept awake.");
             } else {
                 // Blocking failed, show the error.
