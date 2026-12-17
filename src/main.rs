@@ -13,8 +13,7 @@ const ICON_PNG: &[u8] = include_bytes!("../assets/icons/256x256/wakker.png");
 const BACKGROUND_GIF: egui::ImageSource = egui::include_image!("../assets/images/sleepless.gif");
 
 fn main() -> eframe::Result<()> {
-    let mut header = format!("{APP_NAME} v");
-    header.push_str(VERSION);
+    let header = format!("{APP_NAME} v{VERSION}");
 
     // Define a viewport with an app id
     let mut viewport = egui::ViewportBuilder::default()
@@ -38,16 +37,17 @@ fn main() -> eframe::Result<()> {
             // This gives us image support:
             egui_extras::install_image_loaders(&cc.egui_ctx);
 
-            Ok(Box::<WakkerApp>::default())
+            Ok(Box::new(WakkerApp::new()))
         })
     )
 }
 
 
 fn build_keep_awake(app_name: String) -> KeepAwayResult<KeepAwake> {
-    let reason = format!("Requested by user app {app_name}");
+    let reason = format!("Requested by user's app {app_name}");
     Builder::default()
         .app_name(app_name)
+        .app_reverse_domain("io.github.jasperdoesdev-foss.wakker")
         .display(true)
         .idle(true)
         .sleep(true)
@@ -62,14 +62,17 @@ fn build_keep_awake(app_name: String) -> KeepAwayResult<KeepAwake> {
 
 struct WakkerApp {
     name: String,
+    title: String,
     guard: Option<KeepAwake>,
     error: Option<String>,
 }
 
-impl Default for WakkerApp {
-    fn default() -> Self {
+impl WakkerApp {
+
+    fn new() -> Self {
         let mut app = Self {
             name: APP_NAME.to_owned(),
+            title: get_title_from_name(APP_NAME),
             guard: None,
             error: None,
         };
@@ -77,9 +80,6 @@ impl Default for WakkerApp {
         app.start_blocking();
         app
     }
-}
-
-impl WakkerApp {
 
     fn start_blocking(&mut self) {
         match build_keep_awake(self.name.to_string()) {
@@ -98,10 +98,10 @@ impl eframe::App for WakkerApp {
         egui::CentralPanel::default().show(ui, |ui| {
             ui.vertical_centered_justified( |ui| {
                 // Header text
-                display_header(&self, ui);
+                display_header(self, ui);
 
                 // Main body; an error message if there is one, otherwise text + gif
-                display_body(&self, ui);
+                display_body(self, ui);
 
                 ui.add_space(10.0);
                 ui.separator();
@@ -114,8 +114,9 @@ impl eframe::App for WakkerApp {
                 i.key_pressed(egui::Key::Space)
                     || i.key_pressed(egui::Key::Escape)
                     || i.key_pressed(egui::Key::Enter)
+                    || i.key_pressed(egui::Key::Q)
             }) {
-                // Fires when [SPACE | ESCAPE | ENTER] is pressed
+                // Fires when [SPACE | ESCAPE | ENTER | Q] is pressed
                 stop(self, ui);
             }
         });
@@ -129,9 +130,18 @@ impl eframe::App for WakkerApp {
 
 fn stop(app: &mut WakkerApp, ui: &mut Ui) {
     app.stop_blocking();
-    if app.guard.is_none() {
-        ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
+    debug_assert!(app.guard.is_none());
+    ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
+}
+
+
+fn get_title_from_name(name: &str) -> String {
+    let mut header: String = String::new();
+    for c in name.chars() {
+        header.extend(c.to_uppercase());
+        header.push(' ');
     }
+    header.trim_end().to_string()
 }
 
 // -------------------------------------------------------------------------------------------------
@@ -139,27 +149,21 @@ fn stop(app: &mut WakkerApp, ui: &mut Ui) {
 // -------------------------------------------------------------------------------------------------
 
 fn display_header(app: &WakkerApp, ui: &mut Ui) {
-    let mut header = String::new();
-    for c in app.name.chars() {
-        let capitalized = c.to_uppercase();
-        header.push_str(&format!("{capitalized} "));
-    }
-
-    let rich_header = egui::RichText::new(header.trim()).size(64.0);
+    let rich_header = egui::RichText::new(app.title.to_string()).size(64.0);
 
     ui.heading(rich_header);
 }
 
 
 fn display_body(app: &WakkerApp, ui: &mut Ui) {
-    if app.error.is_none() {
+    if let Some(err) = &app.error {
+        // Blocking failed, show the error.
+        ui.label(err);
+    } else {
         // Blocking succeeded, show success!
         ui.image(BACKGROUND_GIF);
         ui.label("Keeps your laptop awake!");
         ui.label("Press the button when you no longer want to be kept awake.");
-    } else {
-        // Blocking failed, show the error.
-        ui.label(app.error.as_ref().unwrap());
     }
 }
 

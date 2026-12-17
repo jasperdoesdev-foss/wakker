@@ -6,6 +6,10 @@ if [ "$EUID" -eq 0 ]; then
     exit 1
 fi
 
+cd "$(dirname "$0")"
+
+cargo build --release
+
 ICON_SIZES="16x16 24x24 32x32 48x48 64x64 128x128 256x256"
 
 mkdir -p ~/.local/bin

@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=wakker
+Name=Wakker
 GenericName=Anti-sleep utility
 Comment=keeps your laptop awake
 Exec=/home/$USER/.local/bin/wakker
