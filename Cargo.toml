@@ -2,6 +2,8 @@
 name = "wakker"
 version = "0.1.0"
 edition = "2024"
+license = "MIT"
+description = "Keeps your machine awake, or rather prevents it from going to sleep."
 
 [dependencies]
 eframe = "0.38.1"

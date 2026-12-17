@@ -2,19 +2,33 @@
 
 Keeps your laptop awake, or rather prevents it from going to sleep.
 
-Just run from the terminal:
-```
-./wakker
+To run it, either build it yourself:
+```shell
+cargo run
 ```
 
-And you're good to go, until you interrupt with Ctrl + C.
+Or install it as a desktop application on ubuntu:
+
+```shell
+./install-wakker-ubuntu.sh
+```
+
+and run it as an application (also as `wakker` from the CLI)
+
+Don't like it? Uninstall with the uninstall script.
 
 ## About
 
-This is a hobby project to learn Rust. Ran into laptop-sleeping issues while vibecoding things, and got annoyed by remembering which config options to change to stop my laptop from falling asleep.
+This is a hobby project to learn Rust. Additionally, I had been running into laptop-sleeping issues while vibecoding 
+unrelated things, and got annoyed remembering how to stop my laptop from falling asleep.
 
-## Installing
+Uses [egui](https://docs.rs/egui/latest/egui/) for the GUI, and [keepawake](https://docs.rs/keepawake/latest/keepawake/) 
+to keep your device awake.
 
-## Building
+## Credits
 
-## Testing
+The pixel art (app icons and the `sleepless.gif` animation) was generated with [PixelLab](https://pixellab.ai/). 
+
+## License
+
+MIT, see [LICENSE](LICENSE).
