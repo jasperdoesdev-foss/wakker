@@ -4,13 +4,14 @@ use keepawake::{Builder, KeepAwake, Result as KeepAwayResult};
 
 const APP_NAME: &str = "Wakker";
 const VERSION: &str = env!("CARGO_PKG_VERSION");
+const BACKGROUND_GIF: &str = "assets/images/sleepless.gif";
 
 fn main() -> eframe::Result<()> {
     let mut header = format!("{APP_NAME} v");
     header.push_str(VERSION);
 
     let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default().with_inner_size([320.0, 240.0]),
+        viewport: egui::ViewportBuilder::default().with_inner_size([480.0, 650.0]),
         ..Default::default()
     };
     eframe::run_native(
@@ -25,6 +26,17 @@ fn main() -> eframe::Result<()> {
     )
 }
 
+
+fn build_keep_awake(app_name: String) -> KeepAwayResult<KeepAwake> {
+    let reason = format!("Requested by user app {app_name}");
+    Builder::default()
+        .app_name(app_name)
+        .display(true)
+        .idle(true)
+        .sleep(true)
+        .reason(reason)
+        .create()
+}
 
 // -------------------------------------------------------------------------------------------------
 // App definitions
@@ -67,43 +79,79 @@ impl WakkerApp {
 impl eframe::App for WakkerApp {
     fn ui(&mut self, ui: &mut Ui, _frame: &mut Frame) {
         egui::CentralPanel::default().show(ui, |ui| {
-            // Header text
-            ui.heading("W A K K E R");
+            ui.vertical_centered_justified( |ui| {
+                // Header text
+                display_header(&self, ui);
 
-            // Check if blocking succeeded
-            if self.error.is_none() {
-                // Blocking succeeded, show success!
-                ui.label("Keeps your laptop awake!");
-                ui.image("file://assets/images/sleepless.gif");
-                ui.label("Press the button when you no longer want to be kept awake.");
-            } else {
-                // Blocking failed, show the error.
-                ui.label(self.error.as_ref().unwrap());
-            }
+                // Main body; an error message if there is one, otherwise text + gif
+                display_body(&self, ui);
 
-            if ui.button("Stop").clicked() {
-                self.stop_blocking();
-                if self.guard.is_none() {
-                    ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
-                }
+                ui.add_space(10.0);
+                ui.separator();
+
+                // Show the button
+                display_button(self, ui);
+            });
+
+            if ui.ctx().input(|i| {
+                i.key_pressed(egui::Key::Space)
+                    || i.key_pressed(egui::Key::Escape)
+                    || i.key_pressed(egui::Key::Enter)
+            }) {
+                // Fires when [SPACE | ESCAPE | ENTER] is pressed
+                stop(self, ui);
             }
         });
+    }
+
+    fn on_exit(&mut self) {
+        self.stop_blocking()
     }
 }
 
 
+fn stop(app: &mut WakkerApp, ui: &mut Ui) {
+    app.stop_blocking();
+    if app.guard.is_none() {
+        ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
+    }
+}
+
 // -------------------------------------------------------------------------------------------------
-// KeepAwake functionality
+// UI
 // -------------------------------------------------------------------------------------------------
 
+fn display_header(app: &WakkerApp, ui: &mut Ui) {
+    let mut header = String::new();
+    for c in app.name.chars() {
+        let capitalized = c.to_uppercase();
+        header.push_str(&format!("{capitalized} "));
+    }
 
-fn build_keep_awake(app_name: String) -> KeepAwayResult<KeepAwake> {
-    let reason = format!("Requested by user app {app_name}");
-    Builder::default()
-        .app_name(app_name)
-        .display(true)
-        .idle(true)
-        .sleep(true)
-        .reason(reason)
-        .create()
+    let rich_header = egui::RichText::new(header.trim()).size(64.0);
+
+    ui.heading(rich_header);
+}
+
+
+fn display_body(app: &WakkerApp, ui: &mut Ui) {
+    if app.error.is_none() {
+        // Blocking succeeded, show success!
+        ui.image(format!("file://{BACKGROUND_GIF}"));
+        ui.label("Keeps your laptop awake!");
+        ui.label("Press the button when you no longer want to be kept awake.");
+    } else {
+        // Blocking failed, show the error.
+        ui.label(app.error.as_ref().unwrap());
+    }
+}
+
+
+fn display_button(app: &mut WakkerApp, ui: &mut Ui) {
+    let button_text = egui::RichText::new("Stop").size(24.0);
+    let button = egui::Button::new(button_text);
+
+    if ui.add(button).clicked() {
+        stop(app, ui);
+    }
 }
