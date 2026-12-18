@@ -6,6 +6,22 @@ license = "MIT"
 description = "Keeps your machine awake, or rather prevents it from going to sleep."
 
 [dependencies]
-eframe = "0.38.1"
-egui_extras = { version = "0.38.1", features = ["all_loaders"] }
+eframe = { version = "0.38.1", default-features = false, features = [
+    "accesskit",
+    "clipboard",
+    "default_fonts",
+    "glow",
+    "links",
+    "system_fonts",
+    "wayland",
+    "x11",
+] }
+egui_extras = { version = "0.38.1", default-features = false, features = ["gif"] }
 keepawake = "0.6.1"
+
+[profile.release]
+strip = true
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+panic = "abort"

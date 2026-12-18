@@ -122,7 +122,7 @@ impl eframe::App for WakkerApp {
         });
     }
 
-    fn on_exit(&mut self) {
+    fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
         self.stop_blocking()
     }
 }
